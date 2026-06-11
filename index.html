@@ -106,6 +106,11 @@
             <span id="outMargin">0% margin</span>
           </div>
           <p id="calcNote" class="calc-warn" hidden></p>
+          <div class="readout-actions">
+            <button id="shareBtn" type="button" class="btn btn-outline share-btn" title="Copy a link that reopens this exact scenario">
+              <span class="share-label">Copy shareable link</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -115,13 +120,18 @@
       <div class="section-head">
         <p class="eyebrow">Market pricing</p>
         <h2>What the big names charge</h2>
-        <p class="section-sub">Public list prices for comparable 1:1 SAT tutoring &amp; prep packages. Handy context when you set yours.</p>
+        <p class="section-sub">Public list prices for comparable 1:1 SAT tutoring &amp; prep packages. Handy context when you set yours — click a column heading to sort.</p>
       </div>
 
       <div class="table-wrap">
         <table class="market-table" id="marketTable">
           <thead>
-            <tr><th>Provider</th><th>Plan</th><th>What you get</th><th class="num">Price</th></tr>
+            <tr>
+              <th data-sort="provider" aria-sort="none">Provider</th>
+              <th data-sort="plan" aria-sort="none">Plan</th>
+              <th>What you get</th>
+              <th class="num" data-sort="price" aria-sort="none">Price</th>
+            </tr>
           </thead>
           <tbody><!-- rows injected --></tbody>
         </table>

@@ -50,15 +50,57 @@
       </article>`;
   }).join("");
 
-  /* ---------- Market table ---------- */
-  const tbody = document.querySelector("#marketTable tbody");
-  tbody.innerHTML = MARKET_ROWS.map((r) => `
+  /* ---------- Market table (click a header to sort) ---------- */
+  const marketTable = document.getElementById("marketTable");
+  const tbody = marketTable.querySelector("tbody");
+
+  // Pull the first dollar figure out of a price string ("$1,398–$2,598 / mo"
+  // -> 1398) so ranged prices can still be sorted on their low end.
+  const priceValue = (s) => {
+    const m = String(s).replace(/,/g, "").match(/\d+(?:\.\d+)?/);
+    return m ? parseFloat(m[0]) : Infinity;
+  };
+
+  // null = original data order; otherwise sort by the chosen key/direction.
+  let sortState = { key: null, dir: 1 };
+
+  const drawRows = (rows) => {
+    tbody.innerHTML = rows.map((r) => `
     <tr>
       <th scope="row">${r.provider}</th>
       <td>${r.plan}</td>
       <td class="cell-features">${r.features}</td>
       <td class="num">${r.price}</td>
     </tr>`).join("");
+  };
+
+  const renderMarket = () => {
+    let rows = MARKET_ROWS;
+    if (sortState.key) {
+      const cmp = sortState.key === "price"
+        ? (a, b) => (priceValue(a.price) - priceValue(b.price)) * sortState.dir
+        : (a, b) => a[sortState.key].localeCompare(b[sortState.key]) * sortState.dir;
+      rows = rows.slice().sort(cmp);
+    }
+    drawRows(rows);
+    // Reflect state on the headers for styling + assistive tech.
+    marketTable.querySelectorAll("thead th[data-sort]").forEach((th) => {
+      const active = th.dataset.sort === sortState.key;
+      th.setAttribute("aria-sort", active ? (sortState.dir === 1 ? "ascending" : "descending") : "none");
+      th.classList.toggle("is-sorted", active);
+    });
+  };
+
+  marketTable.querySelector("thead").addEventListener("click", (e) => {
+    const th = e.target.closest("th[data-sort]");
+    if (!th) return;
+    const key = th.dataset.sort;
+    // Same column toggles direction; a new column starts ascending.
+    sortState = key === sortState.key ? { key, dir: -sortState.dir } : { key, dir: 1 };
+    renderMarket();
+  });
+
+  renderMarket();
 
   /* ---------- Profit calculator ---------- */
   const selPlan = document.getElementById("calcPlan");
@@ -141,7 +183,63 @@
     render();
   });
 
-  // First paint
-  charge.value = planById(selPlan.value).suggestedCharge;
+  /* ---------- Shareable scenario link ----------
+     The whole calculator state (tier + seats + price-per-seat) lives in
+     three values, so it round-trips cleanly through the URL query string.
+     A shared link reopens the page on the exact same numbers. */
+  const shareBtn = document.getElementById("shareBtn");
+  const shareLabel = shareBtn.querySelector(".share-label");
+
+  // Apply ?plan=&seats=&charge= from the URL, ignoring anything invalid.
+  function restoreFromUrl() {
+    const q = new URLSearchParams(window.location.search);
+    const plan = planById(q.get("plan"));
+    if (!plan) return false;
+    selPlan.value = plan.id;
+    syncSeatBounds(plan);
+
+    const s = parseInt(q.get("seats"), 10);
+    if (Number.isFinite(s)) seats.value = Math.min(Math.max(s, +seats.min), +seats.max);
+
+    const c = parseInt(q.get("charge"), 10);
+    charge.value = Number.isFinite(c)
+      ? Math.min(Math.max(c, +charge.min), +charge.max)
+      : plan.suggestedCharge;
+    return true;
+  }
+
+  let shareResetTimer = null;
+  shareBtn.addEventListener("click", async () => {
+    const q = new URLSearchParams({
+      plan: selPlan.value,
+      seats: seats.value,
+      charge: charge.value,
+    });
+    const url = `${window.location.origin}${window.location.pathname}?${q}#calculator`;
+
+    // Keep the address bar in sync without adding a history entry.
+    history.replaceState(null, "", url);
+
+    const flash = (msg) => {
+      shareLabel.textContent = msg;
+      shareBtn.classList.add("is-copied");
+      clearTimeout(shareResetTimer);
+      shareResetTimer = setTimeout(() => {
+        shareLabel.textContent = "Copy shareable link";
+        shareBtn.classList.remove("is-copied");
+      }, 1800);
+    };
+
+    try {
+      await navigator.clipboard.writeText(url);
+      flash("Link copied ✓");
+    } catch {
+      // Clipboard API unavailable (e.g. file://) — the URL is still shareable.
+      flash("Link ready in address bar");
+    }
+  });
+
+  // First paint — a shared scenario wins over the default suggested price.
+  if (!restoreFromUrl()) charge.value = planById(selPlan.value).suggestedCharge;
   render();
 })();
