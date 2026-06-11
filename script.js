@@ -12,10 +12,16 @@
   const root = document.documentElement;
   const toggle = document.getElementById("themeToggle");
   const icon = toggle.querySelector(".theme-icon");
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  const THEME_COLORS = { dark: "#0b0f1a", light: "#f6f7fb" };
 
   const applyTheme = (t) => {
     root.setAttribute("data-theme", t);
     icon.textContent = t === "dark" ? "☾" : "☀";
+    // Reflect state for assistive tech (pressed = dark theme active).
+    toggle.setAttribute("aria-pressed", String(t === "dark"));
+    toggle.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    if (themeColorMeta) themeColorMeta.setAttribute("content", THEME_COLORS[t] || THEME_COLORS.dark);
   };
   const saved = localStorage.getItem("pp-theme");
   applyTheme(saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
@@ -27,7 +33,11 @@
 
   /* ---------- Plan cards ---------- */
   const grid = document.getElementById("planGrid");
-  grid.innerHTML = RESELLER_PLANS.map((p) => {
+  const plans = (typeof RESELLER_PLANS !== "undefined" && Array.isArray(RESELLER_PLANS)) ? RESELLER_PLANS : [];
+  if (!plans.length) {
+    grid.innerHTML = '<p class="empty-state">No reseller plans are available right now. Please check back soon.</p>';
+  } else {
+  grid.innerHTML = plans.map((p) => {
     const priceHtml = p.price == null
       ? '<span class="plan-price-custom">Contact us</span>'
       : `<span class="plan-price">${money(p.price)}</span><span class="plan-per">one-time license</span>`;
@@ -49,16 +59,20 @@
         </a>
       </article>`;
   }).join("");
+  }
 
   /* ---------- Market table ---------- */
   const tbody = document.querySelector("#marketTable tbody");
-  tbody.innerHTML = MARKET_ROWS.map((r) => `
+  const rows = (typeof MARKET_ROWS !== "undefined" && Array.isArray(MARKET_ROWS)) ? MARKET_ROWS : [];
+  tbody.innerHTML = rows.length
+    ? rows.map((r) => `
     <tr>
       <th scope="row">${r.provider}</th>
       <td>${r.plan}</td>
       <td class="cell-features">${r.features}</td>
       <td class="num">${r.price}</td>
-    </tr>`).join("");
+    </tr>`).join("")
+    : '<tr><td colspan="4" class="empty-state">No market comparison data available.</td></tr>';
 
   /* ---------- Profit calculator ---------- */
   const selPlan = document.getElementById("calcPlan");
@@ -76,7 +90,7 @@
   const calcNote = document.getElementById("calcNote");
 
   // Only calculable (non-enterprise) plans go in the selector.
-  const calcPlans = RESELLER_PLANS.filter((p) => p.price != null);
+  const calcPlans = plans.filter((p) => p.price != null);
   selPlan.innerHTML = calcPlans
     .map((p) => `<option value="${p.id}">${p.name} — ${money(p.price)} / up to ${p.seats} seats</option>`)
     .join("");
@@ -101,6 +115,8 @@
 
     seatOut.textContent = nSeats;
     chargeOut.textContent = money(perSeat);
+    seats.setAttribute("aria-valuetext", `${nSeats} seat${nSeats > 1 ? "s" : ""}`);
+    charge.setAttribute("aria-valuetext", `${money(perSeat)} per seat`);
     outCost.textContent = money(plan.price);
     outRevenue.textContent = money(revenue);
     outSeats2.textContent = nSeats;
@@ -141,7 +157,9 @@
     render();
   });
 
-  // First paint
-  charge.value = planById(selPlan.value).suggestedCharge;
-  render();
+  // First paint (only when there is at least one calculable tier)
+  if (calcPlans.length) {
+    charge.value = planById(selPlan.value).suggestedCharge;
+    render();
+  }
 })();
