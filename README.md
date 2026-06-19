@@ -6,6 +6,14 @@
 
 No build step. No framework. No `node_modules` the size of a small moon. Just open it and go.
 
+<p>
+  <img alt="No build step" src="https://img.shields.io/badge/build-none%20required-2ea44f" />
+  <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-blue" />
+  <img alt="Vanilla JS" src="https://img.shields.io/badge/vanilla-HTML%20%C2%B7%20CSS%20%C2%B7%20JS-f7df1e" />
+  <img alt="Light and dark theme" src="https://img.shields.io/badge/theme-light%20%2F%20dark-8957e5" />
+  <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-black" />
+</p>
+
 </div>
 
 <p align="center">
@@ -28,7 +36,13 @@ It's fully static, so it deploys anywhere that can serve a folder — GitHub Pag
 
 ---
 
-## 🎬 A look around
+## 🎬 See it move
+
+<p align="center">
+  <img src="assets/demo.gif" alt="Animated walkthrough: hero → plan cards → 'Model this tier' → dragging the calculator sliders" width="100%" />
+</p>
+
+> **Recording not committed yet.** Drop a short screen capture at `assets/demo.gif` and it lights up here — see [`assets/README.md`](assets/README.md) for the recommended length and settings. Static screenshots below in the meantime.
 
 | Reseller tiers | Profit calculator |
 | :---: | :---: |
@@ -92,23 +106,59 @@ Then open **http://localhost:5403** in your browser. That's it — no install, n
 
 ---
 
+## 🕹️ Using it
+
+- **Compare tiers** — scroll to *Reseller plans*. The Gold card is flagged **Most popular**; Enterprise is a "contact us" tier with custom seats.
+- **Model a deal** — hit **Model this tier** on any card (or scroll to *Profit calculator*). Pick a license, drag **Seats you sell** and **You charge per seat**, and read off revenue, license cost, profit, and margin live. The seat slider auto-caps at the license's seat limit, and if the numbers go red the app tells you the exact break-even price per seat.
+- **Sanity-check your price** — the *Market pricing* table shows public list prices for comparable 1:1 SAT packages so you're not pricing in a vacuum.
+- **Flip the theme** — the ☾ / ☀ button top-right toggles light/dark and remembers your choice on the next visit.
+
+---
+
+## 🏗️ Architecture
+
+Deliberately boring in the best way: four files, no build, one direction of data flow.
+
+```
+Pricing-plans/
+├── index.html       # markup + structure (empty mount points the script fills)
+├── styles.css       # all styling + theming (CSS custom properties)
+├── data.js          # the single source of truth for every number
+├── script.js        # rendering + the profit calculator (one IIFE, no globals leaked)
+├── assets/          # animated demo.gif lives here
+├── docs/media/      # screenshots used in this README
+├── Sat-pricing.md   # the original pricing notes this grew from
+└── LICENSE          # MIT
+```
+
+**How a number becomes pixels:**
+
+```
+data.js                 script.js                       index.html
+────────                ─────────                       ──────────
+RESELLER_PLANS  ─┐
+                 ├─►  render plan cards        ─────►  #planGrid
+                 ├─►  populate calc <select>   ─────►  #calcPlan
+                 └─►  compute profit / margin  ─────►  #outProfit · #marginFill · #calcNote
+MARKET_ROWS      ────►  render table rows      ─────►  #marketTable tbody
+```
+
+- **`data.js`** exposes two plain arrays — `RESELLER_PLANS` and `MARKET_ROWS` — as script globals. It holds *only* data, no behaviour.
+- **`script.js`** runs inside a single IIFE (`"use strict"`), so it leaks nothing to `window`. On load it renders the cards and table from those arrays, wires up the theme toggle, and drives the calculator (`render()` recomputes on every slider `input` and `<select> change`). Deep-links work by matching a card's `data-plan` id back to the plan.
+- **`styles.css`** does the theming with CSS custom properties (`--accent`, `--bg`, `--surface`, …) scoped under `[data-theme]`; the toggle just flips that attribute on `<html>`.
+- **`index.html`** ships the static shell with empty containers (`#planGrid`, `#marketTable tbody`, the calculator controls) that the script populates.
+
+No bundler, no transpile step, no runtime dependency graph — the browser loads `data.js` then `script.js` and you're done.
+
+---
+
 ## 🛠️ Making it yours
 
 All the numbers live in **`data.js`** — no HTML surgery required.
 
-- **Change tiers / prices** → edit the `RESELLER_PLANS` array. Each plan has a `name`, `seats`, `price`, `suggestedCharge`, and a `features` list. Set `featured: true` on the one you want to spotlight.
+- **Change tiers / prices** → edit the `RESELLER_PLANS` array. Each plan has a `name`, `seats`, `price`, `suggestedCharge`, and a `features` list. Set `featured: true` on the one you want to spotlight. Use `null` for `seats`/`price` to make a "contact us" tier (like Enterprise).
 - **Update the market table** → edit the `MARKET_ROWS` array.
 - **Restyle it** → the whole look is driven by CSS custom properties at the top of `styles.css` (`--accent`, `--bg`, `--surface`, …). Swap the gold accent for your brand color and the entire page reskins.
-
-```
-Pricing-plans/
-├── index.html       # markup + structure
-├── styles.css       # all styling + theming (CSS variables)
-├── data.js          # the single source of truth for every number
-├── script.js        # rendering + the profit calculator
-├── Sat-pricing.md   # the original pricing notes this grew from
-└── docs/media/      # screenshots
-```
 
 ---
 
@@ -121,6 +171,12 @@ Pricing-plans/
 ## 📄 A note on the market data
 
 The "what the big names charge" table lists **public list prices** gathered purely for comparison. Those companies aren't affiliated with this project, and their prices change over time — treat the numbers as a snapshot, not gospel.
+
+---
+
+## 📝 License
+
+Released under the [MIT License](LICENSE). Use it, fork it, reskin it, ship it.
 
 ---
 
