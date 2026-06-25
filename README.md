@@ -30,6 +30,12 @@ It's fully static, so it deploys anywhere that can serve a folder — GitHub Pag
 
 ## 🎬 A look around
 
+Here's the whole thing in motion — modelling a Gold license in the calculator, watching profit and margin move as the sliders slide, then flipping the theme:
+
+<p align="center">
+  <img src="assets/demo.gif" alt="Pricing Plans walkthrough — modelling a reseller license in the live profit calculator, then toggling the light theme." width="100%" />
+</p>
+
 | Reseller tiers | Profit calculator |
 | :---: | :---: |
 | ![Plans grid](docs/media/plans-dark.png) | ![Calculator](docs/media/calculator-dark.png) |
@@ -107,6 +113,7 @@ Pricing-plans/
 ├── data.js          # the single source of truth for every number
 ├── script.js        # rendering + the profit calculator
 ├── Sat-pricing.md   # the original pricing notes this grew from
+├── assets/          # demo GIF + hero still
 └── docs/media/      # screenshots
 ```
 
