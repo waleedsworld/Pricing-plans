@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Reseller pricing tiers and market comparison for SAT prep software — pick a plan, model your margins, and see how the numbers stack up against the market." />
+  <meta name="author" content="Waleed Ajmal" />
+  <meta name="theme-color" content="#0b0f1a" />
+  <meta property="og:title" content="Pricing Plans — Reseller Tiers & Profit Calculator" />
+  <meta property="og:description" content="Reseller tiers, a live profit calculator, and a side-by-side SAT-prep market comparison." />
+  <meta property="og:type" content="website" />
+  <title>Pricing Plans — Reseller Tiers &amp; Profit Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%8E%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top">
+      <span class="brand-mark">◆</span>
+      <span class="brand-name">Pricing<span class="brand-accent">Plans</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#reseller">Reseller</a>
+      <a href="#calculator">Calculator</a>
+      <a href="#market">Market</a>
+    </nav>
+    <button id="themeToggle" class="theme-toggle" aria-label="Toggle color theme" title="Toggle light / dark">
+      <span class="theme-icon">☾</span>
+    </button>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <p class="eyebrow">Reseller program</p>
+      <h1>Sell world-class SAT prep.<br /><span class="grad">Keep world-class margins.</span></h1>
+      <p class="lede">
+        White-label our software, price it your way, and pocket the difference. Below are the
+        reseller tiers, a live calculator to model your take-home, and how the market prices the
+        same thing.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#reseller">See the plans</a>
+        <a class="btn btn-ghost" href="#calculator">Run the numbers →</a>
+      </div>
+      <ul class="hero-stats">
+        <li><strong>4</strong><span>tiers</span></li>
+        <li><strong>up to 50</strong><span>users / license</span></li>
+        <li><strong>$8k</strong><span>profit potential</span></li>
+      </ul>
+    </section>
+
+    <!-- RESELLER PLANS -->
+    <section id="reseller" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Reseller plans</p>
+        <h2>Pick a license that fits your book</h2>
+        <p class="section-sub">Every tier ships the full software, updates, and support — the difference is seat count and how fast you can scale.</p>
+      </div>
+
+      <div class="plan-grid" id="planGrid"><!-- cards injected by script.js --></div>
+    </section>
+
+    <!-- CALCULATOR -->
+    <section id="calculator" class="section section-alt">
+      <div class="section-head">
+        <p class="eyebrow">Profit calculator</p>
+        <h2>How much could you make?</h2>
+        <p class="section-sub">Choose a license, set what you charge per seat, and watch your margin update live.</p>
+      </div>
+
+      <div class="calc">
+        <div class="calc-controls">
+          <label class="field">
+            <span class="field-label">License</span>
+            <select id="calcPlan"></select>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Seats you sell <em id="seatOut">0</em></span>
+            <input type="range" id="calcSeats" min="1" max="50" value="10" />
+            <span class="field-hint" id="seatCap"></span>
+          </label>
+
+          <label class="field">
+            <span class="field-label">You charge per seat <em id="chargeOut">$0</em></span>
+            <input type="range" id="calcCharge" min="50" max="1000" step="10" value="400" />
+          </label>
+        </div>
+
+        <div class="calc-readout">
+          <div class="readout-row">
+            <span>License cost</span><span id="outCost" class="mono">$0</span>
+          </div>
+          <div class="readout-row">
+            <span>Revenue (<em id="outSeats2">0</em> seats)</span><span id="outRevenue" class="mono">$0</span>
+          </div>
+          <div class="readout-divider"></div>
+          <div class="readout-row readout-profit">
+            <span>Your profit</span><span id="outProfit" class="mono">$0</span>
+          </div>
+          <div class="readout-margin">
+            <div class="margin-bar"><div id="marginFill" class="margin-fill"></div></div>
+            <span id="outMargin">0% margin</span>
+          </div>
+          <p id="calcNote" class="calc-warn" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MARKET COMPARISON -->
+    <section id="market" class="section">
+      <div class="section-head">
+        <p class="eyebrow">Market pricing</p>
+        <h2>What the big names charge</h2>
+        <p class="section-sub">Public list prices for comparable 1:1 SAT tutoring &amp; prep packages. Handy context when you set yours.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="market-table" id="marketTable">
+          <thead>
+            <tr><th>Provider</th><th>Plan</th><th>What you get</th><th class="num">Price</th></tr>
+          </thead>
+          <tbody><!-- rows injected --></tbody>
+        </table>
+      </div>
+      <p class="table-foot">Prices are public list prices gathered for comparison and may change. Not affiliated with the providers listed.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span class="brand-name">Pricing<span class="brand-accent">Plans</span></span>
+      <p>Built by Waleed Ajmal · reseller tiers &amp; market context in one place.</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
