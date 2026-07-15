@@ -38,11 +38,13 @@ It's fully static, so it deploys anywhere that can serve a folder — GitHub Pag
 
 ## 🎬 See it move
 
+Here's the whole thing in motion — modelling a Gold license in the calculator, watching profit and margin move as the sliders slide, then flipping the theme:
+
 <p align="center">
-  <img src="assets/demo.gif" alt="Animated walkthrough: hero → plan cards → 'Model this tier' → dragging the calculator sliders" width="100%" />
+  <img src="assets/demo.gif" alt="Pricing Plans walkthrough — modelling a reseller license in the live profit calculator, then toggling the light theme." width="100%" />
 </p>
 
-> **Recording not committed yet.** Drop a short screen capture at `assets/demo.gif` and it lights up here — see [`assets/README.md`](assets/README.md) for the recommended length and settings. Static screenshots below in the meantime.
+Prefer stills? A few, straight from the app:
 
 | Reseller tiers | Profit calculator |
 | :---: | :---: |
