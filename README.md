@@ -44,6 +44,8 @@ It's fully static, so it deploys anywhere that can serve a folder — GitHub Pag
 
 - **Live profit calculator** — choose a tier, set your seat count and price-per-seat, and the readout updates instantly: revenue, license cost, profit, and margin. It even warns you when you're **under water** and tells you the break-even price per seat.
 - **Smart deep-links** — click "Model this tier" on any plan card and the calculator jumps to that license, pre-loaded with a sensible starting price.
+- **Shareable scenarios** — hit **Copy shareable link** and the calculator's exact state (tier, seats, price-per-seat) is encoded into the URL. Send it to a partner and the page reopens on the identical numbers.
+- **Sortable market table** — click any column heading to sort providers by name, plan, or price (ranged prices sort on their low end); click again to reverse.
 - **Four reseller tiers** — Silver → Gold → Platinum → Enterprise, with "Most popular" highlighting and per-tier profit potential.
 - **Market comparison table** — public list prices from seven well-known prep providers, so you can price with context. (Horizontal-scrolls gracefully on small screens.)
 - **Light / dark theme** — one toggle, remembered across visits via `localStorage`, and it respects your system preference on first load.

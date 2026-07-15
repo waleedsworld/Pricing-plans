@@ -288,6 +288,11 @@ input[type="range"]::-moz-range-thumb {
 .readout-margin span { font-size: 0.82rem; color: var(--text-mute); white-space: nowrap; }
 .calc-warn { margin: 0.2rem 0 0; font-size: 0.84rem; color: var(--danger); }
 
+/* Share-scenario button — copies a URL that reopens the current numbers. */
+.readout-actions { margin-top: 0.6rem; }
+.share-btn { width: 100%; padding: 0.6rem 1.1rem; font-size: 0.88rem; }
+.share-btn.is-copied { border-color: var(--accent-3); color: var(--accent-3); }
+
 /* ---------- Market table ---------- */
 .table-wrap {
   overflow-x: auto;
@@ -304,6 +309,16 @@ input[type="range"]::-moz-range-thumb {
   text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.74rem;
   border-bottom: 1px solid var(--border);
 }
+/* Sortable headers — click to sort; an arrow shows the active column/dir. */
+.market-table thead th[data-sort] { cursor: pointer; user-select: none; transition: color 0.15s; }
+.market-table thead th[data-sort]:hover { color: var(--text-dim); }
+.market-table thead th[data-sort]::after {
+  content: "↕"; margin-left: 0.4em; opacity: 0.35; font-size: 0.9em;
+}
+.market-table thead th.is-sorted { color: var(--accent); }
+.market-table thead th.is-sorted[aria-sort="ascending"]::after { content: "↑"; opacity: 1; }
+.market-table thead th.is-sorted[aria-sort="descending"]::after { content: "↓"; opacity: 1; }
+.market-table thead th.num[data-sort]::after { margin-left: 0.3em; }
 .market-table tbody tr { border-top: 1px solid var(--border); transition: background 0.15s; }
 .market-table tbody tr:hover { background: var(--surface-2); }
 .market-table tbody th { color: var(--text); font-weight: 700; }
