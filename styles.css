@@ -8,7 +8,7 @@
   --border: #26304a;
   --text: #eef2fb;
   --text-dim: #9aa6c4;
-  --text-mute: #6b7796;
+  --text-mute: #7c88a8;   /* AA-contrast muted (5.4:1 on --bg) */
   --accent: #f6c453;      /* gold */
   --accent-2: #6d8bff;    /* indigo */
   --accent-3: #59e6b8;    /* mint (profit) */
@@ -26,7 +26,7 @@
   --border: #e2e7f2;
   --text: #131a2b;
   --text-dim: #4c5670;
-  --text-mute: #7a849e;
+  --text-mute: #5c667f;   /* AA-contrast muted (5.4:1 on light --bg) */
   --accent: #c9922a;
   --accent-2: #4a63d6;
   --accent-3: #17a97e;
@@ -53,6 +53,45 @@ h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
 a { color: inherit; text-decoration: none; }
 
 .mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/* ---------- Focus visibility (keyboard nav) ---------- */
+:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+a:focus-visible,
+.btn:focus-visible { outline-offset: 3px; }
+
+/* ---------- Skip link (accessibility) ---------- */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -3rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--accent);
+  color: #17130a;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-radius: 0 0 10px 10px;
+  transition: top 0.18s ease;
+}
+.skip-link:focus { top: 0; }
+
+/* ---------- No-JS fallback ---------- */
+.noscript-note {
+  display: block;
+  max-width: var(--maxw);
+  margin: 1.5rem auto;
+  padding: 1rem 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  color: var(--text-dim);
+  font-size: 0.94rem;
+}
 
 /* ---------- Nav ---------- */
 .nav {
@@ -213,6 +252,17 @@ main { display: block; }
   color: var(--accent-3); font-weight: 800;
 }
 .plan-cta { margin-top: auto; width: 100%; }
+
+/* ---------- Empty state ---------- */
+.empty-state {
+  grid-column: 1 / -1;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--text-dim);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
 
 /* ---------- Calculator ---------- */
 .calc {

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
   <meta name="description" content="Reseller pricing tiers and market comparison for SAT prep software — pick a plan, model your margins, and see how the numbers stack up against the market." />
   <meta name="author" content="Waleed Ajmal" />
   <meta name="theme-color" content="#0b0f1a" />
@@ -42,6 +43,7 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#top">Skip to content</a>
   <header class="nav">
     <a class="brand" href="#top">
       <span class="brand-mark">◆</span>
@@ -52,10 +54,14 @@
       <a href="#calculator">Calculator</a>
       <a href="#market">Market</a>
     </nav>
-    <button id="themeToggle" class="theme-toggle" aria-label="Toggle color theme" title="Toggle light / dark">
-      <span class="theme-icon">☾</span>
+    <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle color theme" title="Toggle light / dark">
+      <span class="theme-icon" aria-hidden="true">☾</span>
     </button>
   </header>
+
+  <noscript>
+    <p class="noscript-note">This pricing page uses JavaScript to render the reseller tiers, profit calculator, and market comparison. Please enable JavaScript to view them.</p>
+  </noscript>
 
   <main id="top">
     <!-- HERO -->
@@ -107,17 +113,17 @@
 
           <label class="field">
             <span class="field-label">Seats you sell <em id="seatOut">0</em></span>
-            <input type="range" id="calcSeats" min="1" max="50" value="10" />
+            <input type="range" id="calcSeats" min="1" max="50" value="10" aria-label="Seats you sell" />
             <span class="field-hint" id="seatCap"></span>
           </label>
 
           <label class="field">
             <span class="field-label">You charge per seat <em id="chargeOut">$0</em></span>
-            <input type="range" id="calcCharge" min="50" max="1000" step="10" value="400" />
+            <input type="range" id="calcCharge" min="50" max="1000" step="10" value="400" aria-label="Price you charge per seat" />
           </label>
         </div>
 
-        <div class="calc-readout">
+        <div class="calc-readout" aria-live="polite" aria-atomic="true">
           <div class="readout-row">
             <span>License cost</span><span id="outCost" class="mono">$0</span>
           </div>

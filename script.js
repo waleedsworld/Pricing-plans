@@ -12,10 +12,16 @@
   const root = document.documentElement;
   const toggle = document.getElementById("themeToggle");
   const icon = toggle.querySelector(".theme-icon");
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  const THEME_COLORS = { dark: "#0b0f1a", light: "#f6f7fb" };
 
   const applyTheme = (t) => {
     root.setAttribute("data-theme", t);
     icon.textContent = t === "dark" ? "☾" : "☀";
+    // Reflect state for assistive tech (pressed = dark theme active).
+    toggle.setAttribute("aria-pressed", String(t === "dark"));
+    toggle.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    if (themeColorMeta) themeColorMeta.setAttribute("content", THEME_COLORS[t] || THEME_COLORS.dark);
   };
   const saved = localStorage.getItem("pp-theme");
   applyTheme(saved || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
@@ -27,7 +33,11 @@
 
   /* ---------- Plan cards ---------- */
   const grid = document.getElementById("planGrid");
-  grid.innerHTML = RESELLER_PLANS.map((p) => {
+  const plans = (typeof RESELLER_PLANS !== "undefined" && Array.isArray(RESELLER_PLANS)) ? RESELLER_PLANS : [];
+  if (!plans.length) {
+    grid.innerHTML = '<p class="empty-state">No reseller plans are available right now. Please check back soon.</p>';
+  } else {
+  grid.innerHTML = plans.map((p) => {
     const priceHtml = p.price == null
       ? '<span class="plan-price-custom">Contact us</span>'
       : `<span class="plan-price">${money(p.price)}</span><span class="plan-per">one-time license</span>`;
@@ -49,10 +59,12 @@
         </a>
       </article>`;
   }).join("");
+  }
 
   /* ---------- Market table (click a header to sort) ---------- */
   const marketTable = document.getElementById("marketTable");
   const tbody = marketTable.querySelector("tbody");
+  const marketRows = (typeof MARKET_ROWS !== "undefined" && Array.isArray(MARKET_ROWS)) ? MARKET_ROWS : [];
 
   // Pull the first dollar figure out of a price string ("$1,398–$2,598 / mo"
   // -> 1398) so ranged prices can still be sorted on their low end.
@@ -65,17 +77,19 @@
   let sortState = { key: null, dir: 1 };
 
   const drawRows = (rows) => {
-    tbody.innerHTML = rows.map((r) => `
+    tbody.innerHTML = rows.length
+      ? rows.map((r) => `
     <tr>
       <th scope="row">${r.provider}</th>
       <td>${r.plan}</td>
       <td class="cell-features">${r.features}</td>
       <td class="num">${r.price}</td>
-    </tr>`).join("");
+    </tr>`).join("")
+      : '<tr><td colspan="4" class="empty-state">No market comparison data available.</td></tr>';
   };
 
   const renderMarket = () => {
-    let rows = MARKET_ROWS;
+    let rows = marketRows;
     if (sortState.key) {
       const cmp = sortState.key === "price"
         ? (a, b) => (priceValue(a.price) - priceValue(b.price)) * sortState.dir
@@ -118,7 +132,7 @@
   const calcNote = document.getElementById("calcNote");
 
   // Only calculable (non-enterprise) plans go in the selector.
-  const calcPlans = RESELLER_PLANS.filter((p) => p.price != null);
+  const calcPlans = plans.filter((p) => p.price != null);
   selPlan.innerHTML = calcPlans
     .map((p) => `<option value="${p.id}">${p.name} — ${money(p.price)} / up to ${p.seats} seats</option>`)
     .join("");
@@ -143,6 +157,8 @@
 
     seatOut.textContent = nSeats;
     chargeOut.textContent = money(perSeat);
+    seats.setAttribute("aria-valuetext", `${nSeats} seat${nSeats > 1 ? "s" : ""}`);
+    charge.setAttribute("aria-valuetext", `${money(perSeat)} per seat`);
     outCost.textContent = money(plan.price);
     outRevenue.textContent = money(revenue);
     outSeats2.textContent = nSeats;
@@ -240,6 +256,9 @@
   });
 
   // First paint — a shared scenario wins over the default suggested price.
-  if (!restoreFromUrl()) charge.value = planById(selPlan.value).suggestedCharge;
-  render();
+  // Only when there is at least one calculable tier.
+  if (calcPlans.length) {
+    if (!restoreFromUrl()) charge.value = planById(selPlan.value).suggestedCharge;
+    render();
+  }
 })();
