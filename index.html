@@ -75,7 +75,7 @@
         same thing.
       </p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="#reseller">See the plans</a>
+        <a class="btn btn-primary" id="heroCta" href="#reseller">See the plans</a>
         <a class="btn btn-ghost" href="#calculator">Run the numbers →</a>
       </div>
       <ul class="hero-stats">
@@ -180,6 +180,9 @@
     </div>
   </footer>
 
+  <!-- ab.js first so window.AB is ready; defer keeps parsing non-blocking
+       while preserving execution order. -->
+  <script src="ab.js" defer></script>
   <script src="data.js" defer></script>
   <script src="script.js" defer></script>
 </body>

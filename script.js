@@ -8,6 +8,32 @@
   const money = (n) =>
     n == null ? "—" : "$" + Math.round(n).toLocaleString("en-US");
 
+  /* ---------- A/B experiments ----------
+     The harness (ab.js) loads first and exposes window.AB. We guard on it so
+     the page still works if that script is ever removed. */
+  const ab = window.AB || null;
+
+  // Experiment: hero CTA copy. Does "Compare the plans" pull more clicks than
+  // the plainer "See the plans"? Sticky per visitor via AB.assign.
+  if (ab) {
+    const heroCta = document.getElementById("heroCta");
+    const HERO_COPY = {
+      control: "See the plans",
+      compare: "Compare the plans",
+    };
+    const heroVariant = ab.assign("hero_cta", ["control", "compare"]);
+    if (heroCta && HERO_COPY[heroVariant]) {
+      heroCta.textContent = HERO_COPY[heroVariant];
+    }
+    if (heroCta) {
+      heroCta.addEventListener("click", () =>
+        ab.track("cta_click", { where: "hero", variant: heroVariant })
+      );
+    }
+    // One page-view event carrying the visitor's experiment assignments.
+    ab.track("page_view", { path: location.pathname });
+  }
+
   /* ---------- Theme toggle (persisted) ---------- */
   const root = document.documentElement;
   const toggle = document.getElementById("themeToggle");
@@ -192,6 +218,7 @@
   grid.addEventListener("click", (e) => {
     const link = e.target.closest("[data-plan]");
     if (!link) return;
+    if (ab) ab.track("plan_cta_click", { plan: link.dataset.plan });
     const plan = planById(link.dataset.plan);
     if (!plan) return; // enterprise -> just scrolls
     selPlan.value = plan.id;

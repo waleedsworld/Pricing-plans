@@ -51,7 +51,34 @@ It's fully static, so it deploys anywhere that can serve a folder — GitHub Pag
 - **Light / dark theme** — one toggle, remembered across visits via `localStorage`, and it respects your system preference on first load.
 - **Genuinely responsive** — reflows cleanly from a 1440px desktop down to a 390px phone.
 - **One source of truth** — all pricing lives in `data.js`; the cards, calculator, and table all read from it. Change a number in one place, the whole page follows.
+- **Built-in A/B testing** — a tiny, dependency-free harness (`ab.js`) does sticky per-visitor variant assignment and fires conversion events. The hero CTA copy ships as a live experiment out of the box.
 - **Zero dependencies** — no framework, no bundler, no CDN calls. It's just a handful of files and some markup.
+
+---
+
+## 🧪 A/B testing
+
+`ab.js` is a self-contained experimentation layer under `window.AB` — no libraries, no network calls. Each visitor gets a stable id in `localStorage`, and assignments are **deterministic**: the same visitor id + experiment always hashes to the same variant, so a returning visitor keeps their bucket across reloads.
+
+```js
+// Sticky-assign a visitor to a variant (even split, or pass weights):
+const v = AB.assign("hero_cta", ["control", "compare"]);   // -> "control" | "compare"
+AB.assign("price_layout", ["a", "b"], [9, 1]);             // 90/10 weighted split
+
+// Read it back anywhere:
+AB.variant("hero_cta");
+AB.isVariant("hero_cta", "compare");
+
+// Fire a conversion / interaction event:
+AB.track("cta_click", { where: "hero" });
+
+// Observe events (wire this to your analytics of choice):
+AB.onTrack((evt) => console.log(evt.name, evt.experiments, evt.props));
+// …or subscribe via the DOM:
+window.addEventListener("ab:track", (e) => sendSomewhere(e.detail));
+```
+
+Every tracked event carries the visitor id and their full experiment assignments, so any downstream sink can attribute conversions to variants. The page already ships one live experiment — the hero call-to-action copy — plus `page_view` and `plan_cta_click` events. Handy debug helpers: `AB.events()`, `AB.override(exp, variant)`, and `AB.reset()`.
 
 ---
 
@@ -107,6 +134,7 @@ Pricing-plans/
 ├── index.html       # markup + structure
 ├── styles.css       # all styling + theming (CSS variables)
 ├── data.js          # the single source of truth for every number
+├── ab.js            # lightweight A/B testing harness (window.AB)
 ├── script.js        # rendering + the profit calculator
 ├── Sat-pricing.md   # the original pricing notes this grew from
 └── docs/media/      # screenshots
